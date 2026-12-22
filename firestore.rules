@@ -1,0 +1,155 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Miles TECH Web + Android Shared Firestore)
+// ===============================================================
+// Collection: products/{productId}
+//   - title (string, required, 1..200), basePrice (number > 0), categoryId (string)
+//   - imageUrl (string), images (list), variants (list), specifications (map)
+//   - inStock, isFlashSale, isBestSeller, isNewArrival, isActive (bool)
+//   Subcollection: products/{productId}/reviews/{reviewId}
+//     - userId (string == request.auth.uid), userName (string), rating (1..5), comment (string)
+//
+// Collection: orders/{orderId}
+//   - orderId (string), userId (string == request.auth.uid on create), items (list)
+//   - subtotal, discountAmount, deliveryFee, cashoutCharge, totalAmount (numbers >= 0)
+//   - paymentMethod ('CASH_ON_DELIVERY'|'BKASH'|'NAGAD'|'CARD')
+//   - status ('PENDING'|'CONFIRMED'|'PROCESSING'|'SHIPPED'|'DELIVERED'|'CANCELLED')
+//
+// Collection: users/{userId} (+ subcollections addresses, paymentMethods)
+//   - Private PII: strictly owner-only read/write; non-admins cannot set role='admin'
+//
+// Document: flash_sales/current & appConfig/payment
+//   - Storefront promotional & MFS receiver/cashout configuration (admin write only)
+//
+// Collection: promoCodes/{code}
+//   - Document ID is uppercase promo code (unique)
+//   - Admin creates/edits/deletes; customers can read for checkout validation and
+//     atomically increment `usedCount` + `userUsage` only during order transactions.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isMilesAdmin() {
+      return request.auth != null &&
+             request.auth.token.email != null &&
+             request.auth.token.email.lower() == 'milestechofficial@gmail.com';
+    }
+
+    function isValidProduct(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.basePrice is number && data.basePrice > 0 &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 60;
+    }
+
+    function isValidReview(data) {
+      return data.userId == request.auth.uid &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 1000;
+    }
+
+    function isValidOrderCreate(data) {
+      return data.userId == request.auth.uid &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+             data.subtotal is number && data.subtotal >= 0 &&
+             data.deliveryFee is number && data.deliveryFee >= 0 &&
+             data.cashoutCharge is number && data.cashoutCharge >= 0 &&
+             data.totalAmount is number && data.totalAmount >= 0 &&
+             data.status == 'PENDING';
+    }
+
+    // Storefront Catalog (Publicly readable for browsing, strictly Admin write)
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isMilesAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isMilesAdmin();
+
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if isAuthenticated() && isValidReview(request.resource.data);
+        allow update, delete: if isMilesAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      }
+    }
+
+    // Orders (Admin reads/updates all; customers create own orders & read/cancel own PENDING orders)
+    match /orders/{orderId} {
+      allow read: if isMilesAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidOrderCreate(request.resource.data);
+      allow update: if isMilesAdmin() ||
+        (isAuthenticated() &&
+         resource.data.userId == request.auth.uid &&
+         resource.data.status == 'PENDING' &&
+         request.resource.data.status == 'CANCELLED' &&
+         request.resource.data.userId == resource.data.userId &&
+         request.resource.data.totalAmount == resource.data.totalAmount);
+      allow delete: if isMilesAdmin();
+    }
+
+    // Private User Profiles, Saved Addresses & Saved MFS Payment Methods
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isMilesAdmin();
+      allow create: if isOwner(userId) && (!('role' in request.resource.data) || request.resource.data.role == 'customer');
+      allow update: if (isOwner(userId) && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)) || isMilesAdmin();
+      allow delete: if isOwner(userId) || isMilesAdmin();
+
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(userId) || isMilesAdmin();
+      }
+      match /paymentMethods/{methodId} {
+        allow read, write: if isOwner(userId) || isMilesAdmin();
+      }
+    }
+
+    // Flash Sale, Banners, Categories & Payment Config (Public read, Admin write only)
+    match /banners/{docId} {
+      allow read: if true;
+      allow write: if isMilesAdmin();
+    }
+
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if isMilesAdmin();
+    }
+
+    match /flash_sales/{docId} {
+      allow read: if true;
+      allow write: if isMilesAdmin();
+    }
+
+    match /appConfig/{docId} {
+      allow read: if true;
+      allow write: if isMilesAdmin();
+    }
+
+    // Promo Codes (Public read for validation; Admin full CRUD; Customers may only atomically increment usage)
+    match /promoCodes/{promoId} {
+      allow read: if true;
+      allow create, delete: if isMilesAdmin();
+      allow update: if isMilesAdmin() ||
+        (isAuthenticated() &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedCount', 'userUsage', 'updatedAt']) &&
+         request.resource.data.usedCount is number &&
+         request.resource.data.usedCount == resource.data.usedCount + 1);
+    }
+
+    // Admin-only private collections
+    match /admin/{document=**} {
+      allow read, write: if isMilesAdmin();
+    }
+
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
