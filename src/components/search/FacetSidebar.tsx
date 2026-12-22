@@ -416,7 +416,7 @@ export const FacetSidebar: React.FC<FacetSidebarProps> = ({
   }
 
   return (
-    <Card className="gap-0 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-1 ring-0 dark:border-white/10 dark:bg-[#08080A]">
+    <Card className="gap-0 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-1 ring-0 dark:border-white/[0.08] dark:bg-[#111216]">
       {content}
     </Card>
   );

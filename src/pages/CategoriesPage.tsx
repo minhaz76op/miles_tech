@@ -49,7 +49,7 @@ export const CategoriesPage: React.FC = () => {
   const { isBangla, categories, products } = useStore();
 
   return (
-    <div className="min-h-[100dvh] pb-32 md:pb-20">
+    <div className="pb-16 md:pb-8">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 md:pt-12 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -104,15 +104,17 @@ export const CategoriesPage: React.FC = () => {
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
                 transition={MT_SPRING_SMOOTH}
                 onClick={() => navigate(`/search?category=${category.id}`)}
-                className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-left transition-colors hover:border-[#DC2626]/60 hover:bg-white sm:flex-row sm:items-center sm:gap-6 sm:p-7 dark:border-white/10 dark:bg-[#0E0E12] dark:hover:border-[#E8262B]/60 dark:hover:bg-[#141419]"
+                className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 text-left transition-all duration-300 hover:border-[#DC2626]/60 hover:bg-white sm:flex-row sm:items-center sm:gap-6 sm:p-7 dark:border-white/[0.08] dark:bg-[#111216] dark:hover:border-[#E8262B]/60 dark:hover:bg-[#14151A] dark:hover:shadow-[0_18px_40px_-16px_rgba(232,38,43,0.28)]"
               >
                 <div className="flex flex-1 flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-xs font-semibold text-[#64748B] dark:text-zinc-500">
-                        {formatNumberLocalized(`0${idx + 1}`, isBangla)} ·{' '}
-                        {formatNumberLocalized(count, isBangla)}{' '}
-                        {isBangla ? 'টি পণ্য' : count === 1 ? 'item' : 'items'}
+                      <span className="font-mono-tech text-xs font-semibold text-[#E8262B]">
+                        /{formatNumberLocalized(`0${idx + 1}`, isBangla)} ·{' '}
+                        <span className="text-[#64748B] dark:text-zinc-400">
+                          {formatNumberLocalized(count, isBangla)}{' '}
+                          {isBangla ? 'টি পণ্য' : count === 1 ? 'item' : 'items'}
+                        </span>
                       </span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-[#64748B] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#DC2626] dark:text-zinc-400 dark:group-hover:text-[#E8262B]" />
                     </div>
@@ -133,7 +135,7 @@ export const CategoriesPage: React.FC = () => {
                       {specs.map((spec) => (
                         <span
                           key={spec}
-                          className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] dark:border-white/10 dark:bg-[#08080A] dark:text-zinc-300"
+                          className="rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-300"
                         >
                           {spec}
                         </span>

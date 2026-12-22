@@ -1,13 +1,13 @@
 import React, { memo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { GitCompareArrows, Heart, ShoppingCart, Star } from 'lucide-react';
+import { GitCompareArrows, Heart, ShoppingCart, Star, Zap } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import type { Product } from '../../types/models';
 import { formatPrice, toBanglaNumerals } from '../../utils/priceFormatter';
 import { isProductInStock } from '../../utils/checkoutMath';
 import { getCustomerDisplayPrice } from '../../utils/taobaoImporterUtils';
 import { MT_SPRING_SMOOTH, MT_SPRING_SNAPPY } from '../motion/MotionPrimitives';
-import { Button } from '../ui/button';
 import { TransparentProductImage } from './TransparentProductImage';
 
 interface ProductCardProps {
@@ -21,8 +21,10 @@ interface ProductCardProps {
 }
 
 /**
- * Minimalist Hardware Product Card (Apple / Nothing / Linear craft).
- * Calm studio plinth, restrained single badge, quiet specs, crisp typography, and solid crimson Add CTA.
+ * Luxury Obsidian Hardware Product Card.
+ * Dark studio image well (#14151a), zero white boxes, elevated #111216 glass surface,
+ * hairline rgba(255,255,255,0.08) border, customer-only ৳ pricing, and aligned
+ * Add to Cart + Buy Now actions.
  */
 export const ProductCard: React.FC<ProductCardProps> = memo(
   ({
@@ -34,6 +36,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     onToggleWishlist,
     className = '',
   }) => {
+    const navigate = useNavigate();
     const prefersReducedMotion = useReducedMotion();
     const { compareIds, toggleCompare } = useStore();
     const isCompared = compareIds.has(product.id);
@@ -68,7 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
       .filter((v) => Boolean(v.colorHex))
       .slice(0, 4);
 
-    // Single restrained corner tag (prioritize Discount -> Flash Sale -> New)
+    // Single restrained corner tag (Discount -> Flash Sale -> New; never "Imported from China")
     const primaryTag =
       product.discountPercent > 0
         ? {
@@ -89,6 +92,13 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               }
             : null;
 
+    const handleBuyNow = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (outOfStock) return;
+      onAddToCart(product);
+      navigate('/checkout');
+    };
+
     return (
       <motion.article
         layout="position"
@@ -103,16 +113,16 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             onClick();
           }
         }}
-        className={`group flex h-full cursor-pointer flex-col rounded-2xl border border-[#E2E8F0] bg-white p-3.5 transition-colors duration-200 hover:border-[#09090B]/25 dark:border-[#222630] dark:bg-[#08080A] dark:hover:border-white/25 ${className}`}
+        className={`group flex h-full cursor-pointer flex-col rounded-2xl border border-[#E2E8F0] bg-white p-3.5 transition-all duration-300 hover:border-[#09090B]/25 hover:shadow-md dark:border-white/[0.08] dark:bg-[#111216] dark:hover:border-[#E8262B]/45 dark:hover:shadow-[0_18px_40px_-16px_rgba(232,38,43,0.24)] ${className}`}
       >
-        {/* Flagship Dark/Light Studio Pedestal (Consistent Square Aspect + Generous Breathing Room) */}
-        <div className="product-image-well relative flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl p-3.5 sm:p-4 dark:border-white/[0.06]">
+        {/* Dark-Matched Studio Image Container (Consistent Square Aspect + Zero White Box) */}
+        <div className="product-image-well relative flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl p-3.5 sm:p-4">
           <TransparentProductImage
             src={imageSrc}
             alt={displayTitle}
             loading="lazy"
             decoding="async"
-            className="h-full w-full max-h-full max-w-full rounded-xl object-contain object-center transition-all duration-500 ease-out group-hover:scale-[1.04]"
+            className="h-full w-full max-h-full max-w-full rounded-xl object-contain object-center transition-all duration-500 ease-out group-hover:scale-[1.05]"
           />
 
           {/* Single Minimal Top-Left Badge */}
@@ -120,8 +130,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             <span
               className={`absolute top-2.5 left-2.5 z-10 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 primaryTag.crimson
-                  ? 'bg-[#DC2626] text-white dark:bg-[#E8262B]'
-                  : 'border border-[#E2E8F0] bg-white/95 text-[#09090B] dark:border-white/15 dark:bg-[#08080A]/90 dark:text-white'
+                  ? 'bg-[#DC2626] text-white shadow-[0_6px_16px_-4px_rgba(232,38,43,0.65)] dark:bg-[#E8262B]'
+                  : 'border border-[#E2E8F0] bg-white/95 text-[#09090B] dark:border-white/15 dark:bg-[#070709]/85 dark:text-white'
               }`}
             >
               {primaryTag.label}
@@ -139,7 +149,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 e.stopPropagation();
                 onToggleWishlist(product);
               }}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white/95 transition-opacity dark:border-white/12 dark:bg-[#08080A]/90 ${
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white/95 backdrop-blur-md transition-opacity dark:border-white/[0.12] dark:bg-[#070709]/80 ${
                 isWishlisted
                   ? 'opacity-100'
                   : 'opacity-85 group-hover:opacity-100'
@@ -181,10 +191,10 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 e.stopPropagation();
                 toggleCompare(product);
               }}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-all ${
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-all ${
                 isCompared
                   ? 'border-[#DC2626] bg-[#DC2626] text-white opacity-100 dark:border-[#E8262B] dark:bg-[#E8262B]'
-                  : 'border-[#E2E8F0] bg-white/95 text-[#64748B] opacity-80 hover:border-[#DC2626] hover:text-[#DC2626] group-hover:opacity-100 dark:border-white/12 dark:bg-[#08080A]/90 dark:text-zinc-400 dark:hover:border-[#E8262B] dark:hover:text-[#E8262B]'
+                  : 'border-[#E2E8F0] bg-white/95 text-[#64748B] opacity-80 hover:border-[#DC2626] hover:text-[#DC2626] group-hover:opacity-100 dark:border-white/[0.12] dark:bg-[#070709]/80 dark:text-zinc-400 dark:hover:border-[#E8262B] dark:hover:text-[#E8262B]'
               }`}
             >
               <GitCompareArrows className="h-3.5 w-3.5" />
@@ -193,8 +203,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
           {/* Out of Stock Overlay */}
           {outOfStock && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 backdrop-blur-[2px]">
-              <span className="rounded-full border border-white/15 bg-[#08080A]/90 px-3 py-1 text-xs font-semibold text-white">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#070709]/65 backdrop-blur-[2px]">
+              <span className="rounded-full border border-white/15 bg-[#111216]/95 px-3 py-1 text-xs font-semibold text-white">
                 {isBangla ? 'স্টক শেষ' : 'Out of Stock'}
               </span>
             </div>
@@ -220,7 +230,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           </div>
           <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#09090B] dark:text-zinc-200">
             <Star className="h-3 w-3 fill-[#FFB800] text-[#FFB800]" />
-            <span>{displayRating}</span>
+            <span className="tabular-nums">{displayRating}</span>
           </span>
         </div>
 
@@ -234,42 +244,50 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           {specLine}
         </p>
 
-        {/* Bottom Price + Tactile Add CTA */}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3.5">
-          <div className="min-w-0">
-            <div className="text-base font-bold tracking-tight text-[#09090B] dark:text-white">
+        {/* Customer-Only ৳ Selling Price */}
+        <div className="mt-auto pt-3">
+          <div className="flex min-h-[1.75rem] items-baseline gap-2">
+            <span className="tabular-nums text-base font-bold tracking-tight text-[#09090B] dark:text-white">
               {formatPrice(displayPrice, isBangla)}
-            </div>
-            {product.originalPrice && product.originalPrice > displayPrice ? (
-              <div className="text-xs text-[#94A3B8] line-through dark:text-zinc-500">
+            </span>
+            {product.originalPrice && product.originalPrice > displayPrice && (
+              <span className="tabular-nums text-xs text-[#94A3B8] line-through dark:text-zinc-500">
                 {formatPrice(product.originalPrice, isBangla)}
-              </div>
-            ) : (
-              <div className="h-4" />
+              </span>
             )}
           </div>
 
-          <motion.div
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
-            transition={MT_SPRING_SNAPPY}
-          >
-            <Button
+          {/* Aligned Dual Action Row: Add to Cart + Buy Now */}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <motion.button
               type="button"
-              size="sm"
+              whileTap={prefersReducedMotion || outOfStock ? undefined : { scale: 0.96 }}
+              transition={MT_SPRING_SNAPPY}
               disabled={outOfStock}
               aria-label={isBangla ? 'কার্টে যোগ করুন' : 'Add to Cart'}
               onClick={(e) => {
                 e.stopPropagation();
                 onAddToCart(product);
               }}
-              className="h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#09090B]/30 hover:bg-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-zinc-100 dark:hover:border-white/25 dark:hover:bg-white/[0.08]"
             >
               <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">
-                {isBangla ? 'কার্ট' : 'Add'}
-              </span>
-            </Button>
-          </motion.div>
+              <span className="truncate">{isBangla ? 'কার্ট' : 'Add'}</span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileTap={prefersReducedMotion || outOfStock ? undefined : { scale: 0.96 }}
+              transition={MT_SPRING_SNAPPY}
+              disabled={outOfStock}
+              aria-label={isBangla ? 'এখনই কিনুন' : 'Buy Now'}
+              onClick={handleBuyNow}
+              className="inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#DC2626] px-2.5 text-xs font-semibold text-white shadow-[0_8px_20px_-6px_rgba(232,38,43,0.55)] transition-all hover:bg-[#B91C1C] hover:shadow-[0_10px_24px_-4px_rgba(232,38,43,0.7)] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#E8262B] dark:hover:bg-[#DC2626]"
+            >
+              <Zap className="h-3 w-3 shrink-0" />
+              <span className="truncate">{isBangla ? 'কিনুন' : 'Buy Now'}</span>
+            </motion.button>
+          </div>
         </div>
       </motion.article>
     );

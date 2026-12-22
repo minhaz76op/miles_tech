@@ -182,7 +182,7 @@ export const HomePage: React.FC = () => {
             transition={MT_SPRING_SNAPPY}
             onClick={() => openHeaderInstantSearch(selectedCategoryId)}
             aria-label={s.actionSearch}
-            className="flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-left transition-colors active:border-[#DC2626] dark:border-white/10 dark:bg-[#0E0E12]"
+            className="flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-left transition-colors active:border-[#DC2626] dark:border-white/[0.08] dark:bg-[#111216]"
           >
             <Search className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-[#E8262B]" />
             <span className="truncate text-sm font-medium text-[#475569] dark:text-zinc-300">
@@ -198,7 +198,7 @@ export const HomePage: React.FC = () => {
             className={`relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
               activeFilterCount > 0
                 ? 'border-[#DC2626] bg-[#DC2626] text-white dark:border-[#E8262B] dark:bg-[#E8262B]'
-                : 'border-[#E2E8F0] bg-white text-[#09090B] dark:border-white/10 dark:bg-[#0E0E12] dark:text-white'
+                : 'border-[#E2E8F0] bg-white text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-white'
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -257,7 +257,7 @@ export const HomePage: React.FC = () => {
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                 transition={MT_SPRING_SNAPPY}
                 onClick={() => openHeaderInstantSearch(selectedCategoryId)}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/12 dark:bg-[#0E0E12] dark:text-white dark:hover:border-[#E8262B] dark:hover:text-[#E8262B]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/[0.08] dark:bg-[#111216] dark:text-white dark:hover:border-[#E8262B] dark:hover:text-[#E8262B]"
               >
                 <Search className="h-3.5 w-3.5 text-[#DC2626] dark:text-[#E8262B]" />
                 <span>{isBangla ? 'পণ্য খুঁজুন' : 'Search Gadgets'}</span>
@@ -274,21 +274,20 @@ export const HomePage: React.FC = () => {
                 }
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-[#09090B] transition-colors hover:text-[#DC2626] dark:text-zinc-300 dark:hover:text-[#E8262B]"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>
-                  {isBangla ? 'অ্যাডভান্সড স্পেক ফিল্টার' : 'Advanced Spec Filters'}
+                  {isBangla ? 'সব গ্যাজেট দেখুন' : 'View Full Catalog'}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Interactive Category Selector Pills (Replaces redundant 4-card image grid) */}
+          {/* Interactive Category Selector Pills (Strict 4 Categories + All) */}
           <LayoutGroup id="mt-home-cat-selector">
             <div
               onMouseLeave={() => setHoveredCatKey(null)}
               onPointerLeave={() => setHoveredCatKey(null)}
-              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1"
+              className="mt-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1"
             >
               {[
                 {
@@ -319,7 +318,7 @@ export const HomePage: React.FC = () => {
                     className={`relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs transition-colors ${
                       isActive
                         ? 'border-[#DC2626] font-semibold text-white dark:border-[#E8262B]'
-                        : 'border-[#E2E8F0] bg-white font-medium text-[#475569] hover:text-[#09090B] dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-300 dark:hover:text-white'
+                        : 'border-[#E2E8F0] bg-white font-medium text-[#475569] hover:text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:text-white'
                     }`}
                   >
                     <AnimatePresence>
@@ -331,7 +330,7 @@ export const HomePage: React.FC = () => {
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           transition={hoverTransition}
-                          className="pointer-events-none absolute inset-0 rounded-full bg-[#F8FAFC] dark:bg-[#18181F]"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[#F8FAFC] dark:bg-white/[0.06]"
                         />
                       )}
                     </AnimatePresence>
@@ -340,7 +339,7 @@ export const HomePage: React.FC = () => {
                       <motion.span
                         layoutId="mt-home-cat-active"
                         transition={switchTransition}
-                        className="pointer-events-none absolute inset-0 rounded-full bg-[#DC2626] dark:bg-[#E8262B]"
+                        className="pointer-events-none absolute inset-0 rounded-full bg-[#DC2626] shadow-[0_0_20px_-4px_rgba(232,38,43,0.55)] dark:bg-[#E8262B]"
                       />
                     )}
 
@@ -349,7 +348,7 @@ export const HomePage: React.FC = () => {
                       className={`font-mono-tech relative z-10 rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none ${
                         isActive
                           ? 'bg-white/20 text-white'
-                          : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#141419] dark:text-zinc-400'
+                          : 'bg-[#F1F5F9] text-[#64748B] dark:bg-[#070709] dark:text-zinc-400'
                       }`}
                     >
                       {formatNumberLocalized(pill.count, isBangla)}
@@ -377,7 +376,7 @@ export const HomePage: React.FC = () => {
               {Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-[#E2E8F0] p-3 dark:border-white/10"
+                  className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#111216]"
                 >
                   <div className="shimmer-bg aspect-square w-full rounded-xl" />
                   <div className="shimmer-bg mt-3 h-3 w-1/3 rounded" />
@@ -391,10 +390,10 @@ export const HomePage: React.FC = () => {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.24, ease: MT_EASE_OUT }}
-              className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] px-6 py-16 text-center sm:py-20 dark:border-white/10 dark:bg-[#08080A]"
+              className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] px-6 py-16 text-center sm:py-20 dark:border-white/[0.08] dark:bg-[#111216]"
             >
               <div className="mx-auto flex max-w-md flex-col items-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#DC2626] dark:border-white/12 dark:bg-[#141419] dark:text-[#E8262B]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#DC2626] dark:border-white/[0.08] dark:bg-[#070709] dark:text-[#E8262B]">
                   <PackageOpen className="h-5 w-5" strokeWidth={1.8} />
                 </div>
 
@@ -505,7 +504,7 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+              <div className="mt-scrollbar flex gap-4 overflow-x-auto pb-3">
                 {bestSellers.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -515,7 +514,7 @@ export const HomePage: React.FC = () => {
                     onClick={() => navigate(`/product/${product.id}`)}
                     onAddToCart={handleQuickAdd}
                     onToggleWishlist={toggleWishlist}
-                    className="w-[210px] shrink-0 sm:w-[255px]"
+                    className="w-[232px] shrink-0 sm:w-[264px]"
                   />
                 ))}
               </div>
@@ -538,7 +537,7 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+              <div className="mt-scrollbar flex gap-4 overflow-x-auto pb-3">
                 {newArrivals.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -548,7 +547,7 @@ export const HomePage: React.FC = () => {
                     onClick={() => navigate(`/product/${product.id}`)}
                     onAddToCart={handleQuickAdd}
                     onToggleWishlist={toggleWishlist}
-                    className="w-[210px] shrink-0 sm:w-[255px]"
+                    className="w-[232px] shrink-0 sm:w-[264px]"
                   />
                 ))}
               </div>

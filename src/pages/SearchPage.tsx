@@ -346,14 +346,14 @@ export const SearchPage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] bg-[var(--bg)] pb-24 md:pb-16">
-      {/* Compact Sticky Search Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 pb-2.5 backdrop-blur-xl safe-top md:top-16 md:py-0 dark:border-white/10 dark:bg-[#000000]/92">
+      {/* Unified Sticky Obsidian Glass Search Bar */}
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 pb-2.5 backdrop-blur-2xl safe-top md:top-16 md:py-0 dark:border-white/[0.08] dark:bg-[#070709]/88">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 md:px-6 md:py-2.5">
           <button
             type="button"
             aria-label="Back"
             onClick={() => navigate(-1)}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#09090B] transition-colors hover:bg-[#F1F5F9] dark:text-white dark:hover:bg-[#141419]"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#09090B] transition-colors hover:bg-[#F1F5F9] dark:text-white dark:hover:bg-[#111216]"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -368,7 +368,7 @@ export const SearchPage: React.FC = () => {
               value={inputQuery}
               onChange={(e) => setInputQuery(e.target.value)}
               placeholder={s.actionSearch}
-              className="h-10 w-full rounded-full border-[#E2E8F0] bg-[#F8FAFC] pr-9 pl-10 text-sm text-[#09090B] placeholder:text-[#64748B] focus-visible:border-[#DC2626] focus-visible:ring-[#DC2626]/20 dark:border-white/10 dark:bg-[#0E0E12] dark:text-white dark:placeholder:text-zinc-500 dark:focus-visible:border-[#E8262B]"
+              className="h-10 w-full rounded-full border-[#E2E8F0] bg-[#F8FAFC] pr-9 pl-10 text-sm text-[#09090B] placeholder:text-[#64748B] focus-visible:border-[#DC2626] focus-visible:ring-[#DC2626]/20 dark:border-white/[0.08] dark:bg-[#111216] dark:text-white dark:placeholder:text-zinc-500 dark:focus-visible:border-[#E8262B]"
             />
             {inputQuery && (
               <Button
@@ -400,8 +400,8 @@ export const SearchPage: React.FC = () => {
             onClick={() => setMobileDrawerOpen(true)}
             className={`relative h-10 shrink-0 gap-1.5 rounded-full px-3 text-xs font-bold lg:hidden ${
               activeFacetCount > 0
-                ? 'border-[#DC2626] bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] hover:bg-[#F1F5F9] dark:border-white/10 dark:bg-[#141419] dark:text-white'
+                ? 'border-[#E8262B] bg-[#E8262B] text-white hover:bg-[#DC2626]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] hover:bg-[#F1F5F9] dark:border-white/[0.08] dark:bg-[#111216] dark:text-white'
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -420,11 +420,11 @@ export const SearchPage: React.FC = () => {
             type="button"
             aria-label="Cart"
             onClick={() => navigate('/cart')}
-            className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] md:hidden dark:border-white/10 dark:bg-[#141419] dark:text-white"
+            className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] md:hidden dark:border-white/[0.08] dark:bg-[#111216] dark:text-white"
           >
             <ShoppingCart className="h-4 w-4" />
             {cartItemCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 py-0.5 text-xs font-bold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-[#E8262B] px-1 py-0.5 text-xs font-bold text-white">
                 {formatNumberLocalized(cartItemCount, isBangla)}
               </span>
             )}
@@ -434,18 +434,18 @@ export const SearchPage: React.FC = () => {
 
       <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6 md:pt-5">
         {/* Breadcrumb + Category / Search Banner + Category & Live Brand Quick Bar */}
-        <Card className="gap-0 rounded-2xl border border-[#E2E8F0] bg-white p-4 ring-0 sm:p-5 dark:border-white/10 dark:bg-[#08080A]">
+        <Card className="gap-0 rounded-2xl border border-[#E2E8F0] bg-white p-4 ring-0 sm:p-5 dark:border-white/[0.08] dark:bg-[#111216]">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1 text-xs font-medium text-[#64748B] dark:text-zinc-400"
           >
-            <Link to="/" className="transition-colors hover:text-[#DC2626]">
+            <Link to="/" className="transition-colors hover:text-[#E8262B]">
               {s.navHome}
             </Link>
             <ChevronRight className="h-3 w-3 opacity-60" />
             <Link
               to="/categories"
-              className="transition-colors hover:text-[#DC2626]"
+              className="transition-colors hover:text-[#E8262B]"
             >
               {s.navCategories}
             </Link>
@@ -472,7 +472,7 @@ export const SearchPage: React.FC = () => {
             </div>
             <Badge
               variant="outline"
-              className="font-mono-tech h-7 rounded-full border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-bold text-[#09090B] dark:border-white/10 dark:bg-[#141419] dark:text-zinc-200"
+              className="font-mono-tech h-7 rounded-full border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-bold text-[#09090B] dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-200"
             >
               {formatNumberLocalized(results.length, isBangla)}{' '}
               {isBangla ? 'টি পণ্য' : results.length === 1 ? 'product' : 'products'}
@@ -480,7 +480,7 @@ export const SearchPage: React.FC = () => {
           </div>
 
           {/* Horizontal Category Pills */}
-          <div className="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-0.5">
+          <div className="mt-scrollbar mt-4 flex items-center gap-2 overflow-x-auto pb-1">
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
@@ -489,14 +489,14 @@ export const SearchPage: React.FC = () => {
               className={`relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors ${
                 filter.categoryId === null
                   ? 'border-transparent text-white'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-200 dark:hover:bg-[#141419]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-200 dark:hover:bg-white/[0.06]'
               }`}
             >
               {filter.categoryId === null && (
                 <motion.span
                   layoutId="mt-search-cat-pill"
                   transition={MT_SPRING_SNAPPY}
-                  className="absolute inset-0 -z-0 rounded-full border border-[#DC2626] bg-[#DC2626]"
+                  className="absolute inset-0 -z-0 rounded-full border border-[#E8262B] bg-[#E8262B] shadow-[0_0_18px_-4px_rgba(232,38,43,0.55)]"
                 />
               )}
               <LayoutGrid className="relative z-10 h-3.5 w-3.5" />
@@ -518,14 +518,14 @@ export const SearchPage: React.FC = () => {
                   className={`relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs transition-colors ${
                     active
                       ? 'border-transparent font-bold text-white'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#09090B] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-200 dark:hover:bg-[#141419]'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#09090B] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-200 dark:hover:bg-white/[0.06]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="mt-search-cat-pill"
                       transition={MT_SPRING_SNAPPY}
-                      className="absolute inset-0 -z-0 rounded-full border border-[#DC2626] bg-[#DC2626]"
+                      className="absolute inset-0 -z-0 rounded-full border border-[#E8262B] bg-[#E8262B] shadow-[0_0_18px_-4px_rgba(232,38,43,0.55)]"
                     />
                   )}
                   <img
@@ -543,7 +543,7 @@ export const SearchPage: React.FC = () => {
 
           {/* Live Brand Quick-Filter Bar (Strictly Real Brands from Live Firestore Products) */}
           {liveFacets.brands.length > 0 && (
-            <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-[#E2E8F0] pt-3 dark:border-white/10">
+            <div className="mt-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-[#E2E8F0] pt-3 pb-1 dark:border-white/[0.08]">
               <span className="shrink-0 pr-1 text-xs font-bold tracking-wide text-[#64748B] uppercase dark:text-zinc-500">
                 {isBangla ? 'ব্র্যান্ড:' : 'Brands:'}
               </span>
@@ -558,8 +558,8 @@ export const SearchPage: React.FC = () => {
                     onClick={() => handleToggleBrandQuickPill(brandOpt.value)}
                     className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-[#DC2626] bg-[#DC2626] text-white'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/10 dark:bg-[#141419] dark:text-zinc-300 dark:hover:border-[#E8262B] dark:hover:text-white'
+                        ? 'border-[#E8262B] bg-[#E8262B] text-white'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-300 dark:hover:border-[#E8262B] dark:hover:text-white'
                     }`}
                   >
                     <span>{brandOpt.label}</span>

@@ -100,7 +100,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
         </button>
       </div>
 
-      <div className="no-scrollbar flex gap-3.5 overflow-x-auto pb-1">
+      <div className="mt-scrollbar flex gap-4 overflow-x-auto pb-3">
         {products.map((product) => (
           <ProductCard
             key={product.id}
@@ -110,7 +110,7 @@ export const FlashSaleSection: React.FC<FlashSaleSectionProps> = ({
             onClick={() => onProductClick(product.id)}
             onAddToCart={onAddToCart}
             onToggleWishlist={onToggleWishlist}
-            className="w-[178px] shrink-0 sm:w-[230px]"
+            className="w-[232px] shrink-0 sm:w-[264px]"
           />
         ))}
       </div>

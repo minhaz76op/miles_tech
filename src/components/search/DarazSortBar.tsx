@@ -164,10 +164,10 @@ export const DarazSortBar: React.FC<DarazSortBarProps> = ({
         <button
           type="button"
           onClick={onToggleInStock}
-          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all ${
             inStockOnly
-              ? 'border-[#DC2626] bg-[#DC2626] text-white dark:border-[#E8262B] dark:bg-[#E8262B]'
-              : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/12 dark:bg-[#0E0E12] dark:text-zinc-300 dark:hover:border-white/30 dark:hover:text-white'
+              ? 'border-[#DC2626] bg-[#DC2626] text-white shadow-[0_0_16px_-4px_rgba(232,38,43,0.6)] dark:border-[#E8262B] dark:bg-[#E8262B]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white'
           }`}
         >
           {inStockOnly && <Check className="h-3.5 w-3.5" />}
@@ -177,10 +177,10 @@ export const DarazSortBar: React.FC<DarazSortBarProps> = ({
         <button
           type="button"
           onClick={onOpenFilterSheet}
-          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-all ${
             activeFilterCount > 0
-              ? 'border-[#DC2626] bg-[#DC2626] text-white dark:border-[#E8262B] dark:bg-[#E8262B]'
-              : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/12 dark:bg-[#0E0E12] dark:text-zinc-300 dark:hover:border-white/30 dark:hover:text-white'
+              ? 'border-[#DC2626] bg-[#DC2626] text-white shadow-[0_0_16px_-4px_rgba(232,38,43,0.6)] dark:border-[#E8262B] dark:bg-[#E8262B]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white'
           }`}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />

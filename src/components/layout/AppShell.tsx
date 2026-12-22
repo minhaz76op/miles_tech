@@ -21,6 +21,7 @@ import {
   MT_SPRING_SNAPPY,
   MT_SPRING_SWITCH,
 } from '../motion/MotionPrimitives';
+import { OFFICIAL_FACEBOOK_URL } from '../../utils/checkoutMath';
 import { HomeInstantSearchModal } from '../home/HomeInstantSearchModal';
 import { CompareFloatingBar } from '../product/CompareFloatingBar';
 import { GlassSnackbarHost } from '../ui/GlassSnackbar';
@@ -29,6 +30,25 @@ import { StorefrontFooter } from './StorefrontFooter';
 const TOP_LEVEL_PATHS = new Set(['/', '/categories', '/cart', '/wishlist', '/profile']);
 
 export const OPEN_INSTANT_SEARCH_EVENT = 'mt:open-instant-search';
+
+const MtBrandMark: React.FC<{ className?: string }> = ({ className = 'h-5 w-5' }) => (
+  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
+    <path
+      d="M3.5 24.5L7.6 7.5H11.5L14.2 16.4L19.6 7.5H20.8L14.5 19.6L11.8 11.7L9.3 24.5H3.5Z"
+      fill="#ffffff"
+    />
+    <path
+      d="M18.6 7.5H29L27.1 11.4H24.2L21.3 24.5H17.1L20 11.4H16.6L18.6 7.5Z"
+      fill="#e8262b"
+    />
+  </svg>
+);
+
+const FacebookNavGlyph: React.FC<{ className?: string }> = ({ className = 'h-3.5 w-3.5' }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+  </svg>
+);
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
@@ -69,7 +89,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setSearchModalOpen(true);
   };
 
-  const isHomeLandingRoute = location.pathname === '/';
   const isTopLevel = TOP_LEVEL_PATHS.has(location.pathname);
   const isAdminRoute =
     location.pathname === '/admin' || location.pathname.startsWith('/admin/');
@@ -224,22 +243,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       ];
 
   return (
-    <div className="relative min-h-[100dvh] w-full bg-white text-[#09090B] transition-colors duration-200 dark:bg-[#000000] dark:text-white">
-      {/* ================= FLAGSHIP MOBILE BRAND & UTILITY HEADER (< 768px) ================= */}
-      {!isAuthRoute && !isHomeLandingRoute && (isTopLevel || isAdminRoute) && (
-        <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/94 px-4 pb-3 backdrop-blur-2xl safe-top md:hidden dark:border-white/10 dark:bg-[#000000]/94">
+    <div className="relative min-h-[100dvh] w-full bg-white text-[#09090B] transition-colors duration-200 dark:bg-[#070709] dark:text-white">
+      {/* ================= UNIFIED STICKY GLASS MOBILE HEADER (< 768px) ================= */}
+      {!isAuthRoute && (isTopLevel || isAdminRoute) && (
+        <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/92 px-4 pb-3 backdrop-blur-2xl safe-top md:hidden dark:border-white/[0.08] dark:bg-[#070709]/88">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
-            {/* Proud Brand Lockup: MT Monogram + Miles TECH Wordmark */}
             <Link
               to="/"
               className="group flex min-w-0 items-center gap-2.5 outline-none"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#09090B] p-1.5 transition-transform duration-200 group-active:scale-95 dark:border dark:border-white/15 dark:bg-[#0E0E12]">
-                <img
-                  src="/assets/ic_mt_monogram.png"
-                  alt="Miles TECH"
-                  className="h-full w-full object-contain"
-                />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-[#111216] transition-transform duration-200 group-active:scale-95 dark:border-white/15 dark:bg-[#111216]">
+                <MtBrandMark className="h-5 w-5" />
               </div>
               <div className="min-w-0 leading-tight">
                 <span className="block truncate text-base font-bold tracking-[-0.025em] text-[#09090B] dark:text-white">
@@ -254,7 +268,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </div>
             </Link>
 
-            {/* Right Utility Controls: Search (customer routes), Strict Admin, EN/বাংলা, Theme */}
             <div className="flex shrink-0 items-center gap-1.5">
               {!isAdminRoute && (
                 <motion.button
@@ -263,17 +276,29 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   transition={MT_SPRING_SNAPPY}
                   onClick={() => openInstantSearch(null)}
                   aria-label={s.actionSearch}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] transition-colors active:border-[#DC2626] dark:border-white/10 dark:bg-[#0E0E12] dark:text-white"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] transition-colors active:border-[#E8262B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-white"
                 >
                   <Search className="h-4 w-4" strokeWidth={2} />
                 </motion.button>
+              )}
+
+              {!isAdminRoute && (
+                <a
+                  href={OFFICIAL_FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Miles TECH Official Facebook"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] transition-colors hover:border-[#E8262B]/60 hover:text-[#E8262B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-[#E8262B]/60 dark:hover:text-white"
+                >
+                  <FacebookNavGlyph className="h-3.5 w-3.5" />
+                </a>
               )}
 
               {showAdminNav && !isAdminRoute && (
                 <Link
                   to="/admin"
                   aria-label={isBangla ? 'অ্যাডমিন' : 'Admin'}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#DC2626] transition-colors dark:border-white/12 dark:bg-[#0E0E12] dark:text-[#E8262B]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#DC2626] transition-colors dark:border-white/[0.08] dark:bg-[#111216] dark:text-[#E8262B]"
                 >
                   <ShieldCheck className="h-4 w-4" strokeWidth={2} />
                 </Link>
@@ -284,7 +309,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
                 transition={MT_SPRING_SNAPPY}
                 onClick={() => setLanguage(isBangla ? 'en' : 'bn')}
-                className="flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#09090B] transition-colors dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-200"
+                className="flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#09090B] transition-colors dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-200"
                 title="Switch Language (EN / বাংলা)"
               >
                 {isBangla ? 'EN' : 'বাংলা'}
@@ -296,7 +321,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 transition={MT_SPRING_SNAPPY}
                 onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
                 aria-label="Toggle Theme"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] transition-colors dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-200"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#09090B] transition-colors dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-200"
               >
                 {isDark ? (
                   <Sun className="h-4 w-4" strokeWidth={1.9} />
@@ -309,18 +334,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </header>
       )}
 
-      {/* ================= SINGLE-ROW FLAGSHIP HARDWARE TOP BAR (Desktop >= 768px) ================= */}
-      {!isAuthRoute && !isHomeLandingRoute && (
-        <header className="sticky top-0 z-40 hidden border-b border-[#E2E8F0] bg-white/90 backdrop-blur-2xl md:block dark:border-white/10 dark:bg-[#000000]/90">
+      {/* ================= UNIFIED STICKY GLASS DESKTOP HEADER (>= 768px) ================= */}
+      {!isAuthRoute && (
+        <header className="sticky top-0 z-40 hidden border-b border-[#E2E8F0] bg-white/90 backdrop-blur-2xl md:block dark:border-white/[0.08] dark:bg-[#070709]/84">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
             {/* Brand Lockup */}
             <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#09090B] p-1.5 transition-transform duration-200 group-hover:scale-105 dark:border dark:border-white/15 dark:bg-[#0E0E12]">
-                <img
-                  src="/assets/ic_mt_monogram.png"
-                  alt="Miles TECH"
-                  className="h-full w-full object-contain"
-                />
+              <div className="flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-black/10 bg-[#111216] transition-all duration-200 group-hover:scale-105 group-hover:border-[#E8262B]/60 dark:border-white/15 dark:bg-[#111216]">
+                <MtBrandMark className="h-4.5 w-4.5" />
               </div>
               <span className="text-sm font-bold tracking-[-0.02em] text-[#09090B] dark:text-white">
                 Miles <span className="text-[#DC2626] dark:text-[#E8262B]">TECH</span>
@@ -333,7 +354,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 aria-label="Primary Navigation"
                 onMouseLeave={() => setHoveredNavKey(null)}
                 onPointerLeave={() => setHoveredNavKey(null)}
-                className="flex items-center gap-0.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-white/10 dark:bg-[#0E0E12]"
+                className="flex items-center gap-0.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-white/[0.08] dark:bg-[#111216]/95"
               >
                 {primaryNavItems.map((item) => {
                   const Icon = item.icon;
@@ -370,7 +391,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             : 'font-medium text-[#475569] group-hover:text-[#09090B] dark:text-zinc-400 dark:group-hover:text-white'
                         }`}
                       >
-                        {/* Cursor-Tracking Hover Pill */}
                         <AnimatePresence>
                           {isHovered && (
                             <motion.span
@@ -380,17 +400,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={hoverTransition}
-                              className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-xs dark:bg-[#18181F]"
+                              className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-xs dark:bg-white/[0.07]"
                             />
                           )}
                         </AnimatePresence>
 
-                        {/* Gliding Crimson Active Pill Indicator */}
                         {item.active && (
                           <motion.span
                             layoutId="mt-top-nav-active"
                             transition={switchTransition}
-                            className="pointer-events-none absolute inset-0 rounded-full bg-[#DC2626] dark:bg-[#E8262B]"
+                            className="pointer-events-none absolute inset-0 rounded-full bg-[#DC2626] shadow-[0_0_20px_-4px_rgba(232,38,43,0.55)] dark:bg-[#E8262B]"
                           />
                         )}
 
@@ -417,7 +436,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </nav>
             </LayoutGroup>
 
-            {/* Right Utility Controls: Search, Admin (strict gate), EN/বাংলা, Theme */}
+            {/* Right Utility Controls: Search, Facebook, Admin (strict gate), EN/বাংলা, Theme */}
             <div className="flex shrink-0 items-center gap-1.5">
               {!isAdminRoute && (
                 <motion.button
@@ -427,35 +446,47 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   onClick={() => openInstantSearch(null)}
                   aria-label={s.actionSearch}
                   title={`${s.actionSearch} (/)`}
-                  className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-medium text-[#475569] transition-colors hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-400 dark:hover:border-white/25 dark:hover:text-white"
+                  className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-medium text-[#475569] transition-colors hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
                 >
                   <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
                   <span className="hidden lg:inline">{s.actionSearch}</span>
-                  <kbd className="font-mono-tech hidden rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-xs text-[#64748B] lg:inline dark:border-white/12 dark:bg-[#141419] dark:text-zinc-500">
+                  <kbd className="font-mono-tech hidden rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-xs text-[#64748B] lg:inline dark:border-white/[0.08] dark:bg-[#070709] dark:text-zinc-500">
                     /
                   </kbd>
                 </motion.button>
               )}
 
-              {/* Strict Admin-Only Link (`milestechofficial@gmail.com`) */}
+              {!isAdminRoute && (
+                <a
+                  href={OFFICIAL_FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Miles TECH Official Facebook"
+                  title="Miles TECH on Facebook"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#DC2626]/60 hover:text-[#DC2626] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-[#E8262B]/60 dark:hover:text-white"
+                >
+                  <FacebookNavGlyph className="h-3.5 w-3.5" />
+                </a>
+              )}
+
               {showAdminNav && !isAdminRoute && (
                 <Link
                   to="/admin"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/12 dark:bg-[#0E0E12] dark:text-white dark:hover:border-[#E8262B]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#DC2626] hover:text-[#DC2626] dark:border-white/[0.08] dark:bg-[#111216] dark:text-white dark:hover:border-[#E8262B]"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#DC2626] dark:text-[#E8262B]" />
                   <span>{isBangla ? 'অ্যাডমিন' : 'Admin'}</span>
                 </Link>
               )}
 
-              <div className="mx-0.5 h-4 w-px bg-[#E2E8F0] dark:bg-white/12" />
+              <div className="mx-0.5 h-4 w-px bg-[#E2E8F0] dark:bg-white/[0.08]" />
 
               <motion.button
                 type="button"
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
                 transition={MT_SPRING_SNAPPY}
                 onClick={() => setLanguage(isBangla ? 'en' : 'bn')}
-                className="flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#09090B]/30 dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-200 dark:hover:border-white/25"
+                className="flex h-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#09090B] transition-colors hover:border-[#09090B]/30 dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-200 dark:hover:border-white/25"
                 title="Switch Language (EN / বাংলা)"
               >
                 {isBangla ? 'EN' : 'বাংলা'}
@@ -467,7 +498,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 transition={MT_SPRING_SNAPPY}
                 onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
                 aria-label="Toggle Theme"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/10 dark:bg-[#0E0E12] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#09090B]/30 hover:text-[#09090B] dark:border-white/[0.08] dark:bg-[#111216] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
               >
                 {isDark ? (
                   <Sun className="h-4 w-4" strokeWidth={1.9} />

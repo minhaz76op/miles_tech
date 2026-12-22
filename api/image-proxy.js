@@ -155,6 +155,17 @@ export async function fetchProxiedProductImage(rawUrl) {
       response = await fetchOnce(parsed);
     }
 
+    // Fallback via wsrv.nl global image CDN if an allowlisted retailer WAF blocks serverless IPs (e.g. 403/503)
+    if (!response.ok && parsed.hostname !== 'wsrv.nl') {
+      const wsrvUrl = new URL(
+        `https://wsrv.nl/?url=${encodeURIComponent(parsed.toString())}&output=png&n=-1`
+      );
+      const fallbackRes = await fetchOnce(wsrvUrl);
+      if (fallbackRes.ok) {
+        response = fallbackRes;
+      }
+    }
+
     if (!response.ok) {
       return { ok: false, status: response.status, error: 'Upstream image fetch failed.' };
     }
