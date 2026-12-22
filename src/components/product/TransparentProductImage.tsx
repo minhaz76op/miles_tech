@@ -8,12 +8,13 @@ import {
 export interface TransparentImageHookState {
   resolvedSrc: string;
   status: TransparentImageStatus;
+  isProcessing: boolean;
 }
 
 /**
- * React hook that renders `src` immediately (zero blank flash / zero LCP delay)
- * and seamlessly swaps in the edge-connected transparent PNG once HTML5 Canvas
- * processing completes (cached in memory across cards & pages).
+ * React hook that processes product images to transparent PNG via HTML5 Canvas
+ * (cached in memory across cards & pages) while avoiding harsh white-box flashes
+ * in dark mode during the brief matting pass.
  */
 export function useTransparentProductImage(
   src?: string | null
@@ -23,25 +24,48 @@ export function useTransparentProductImage(
   const [state, setState] = useState<TransparentImageHookState>(() => {
     const cached = getCachedTransparentImage(cleanSrc);
     if (cached) {
-      return { resolvedSrc: cached.src, status: cached.status };
+      return {
+        resolvedSrc: cached.src,
+        status: cached.status,
+        isProcessing: false,
+      };
     }
-    return { resolvedSrc: cleanSrc, status: 'fallback' };
+    return {
+      resolvedSrc: cleanSrc,
+      status: 'fallback',
+      isProcessing: !cleanSrc.startsWith('blob:') && !cleanSrc.endsWith('.svg'),
+    };
   });
 
   useEffect(() => {
     const cached = getCachedTransparentImage(cleanSrc);
     if (cached) {
-      setState({ resolvedSrc: cached.src, status: cached.status });
+      setState({
+        resolvedSrc: cached.src,
+        status: cached.status,
+        isProcessing: false,
+      });
       return;
     }
 
-    // Immediately show the incoming src so switching variants/colors is instant
-    setState({ resolvedSrc: cleanSrc, status: 'fallback' });
+    const needsProcessing =
+      !cleanSrc.startsWith('blob:') && !cleanSrc.endsWith('.svg');
+    setState({
+      resolvedSrc: cleanSrc,
+      status: 'fallback',
+      isProcessing: needsProcessing,
+    });
+
+    if (!needsProcessing) return;
 
     let cancelled = false;
     void processTransparentProductImage(cleanSrc).then((res) => {
       if (!cancelled) {
-        setState({ resolvedSrc: res.src, status: res.status });
+        setState({
+          resolvedSrc: res.src,
+          status: res.status,
+          isProcessing: false,
+        });
       }
     });
 
@@ -60,8 +84,8 @@ interface TransparentProductImageProps
 
 /**
  * Drop-in product `<img>` that strips near-white / light studio backdrops to
- * transparent alpha on the client (where CORS allows) and gracefully falls back
- * when a remote host blocks canvas readback.
+ * transparent alpha on the client (where CORS/proxy allows) and gracefully
+ * applies dark-matched framing when a remote host blocks canvas readback.
  */
 export const TransparentProductImage: React.FC<TransparentProductImageProps> = ({
   src,
@@ -69,7 +93,7 @@ export const TransparentProductImage: React.FC<TransparentProductImageProps> = (
   alt = '',
   ...rest
 }) => {
-  const { resolvedSrc, status } = useTransparentProductImage(src);
+  const { resolvedSrc, status, isProcessing } = useTransparentProductImage(src);
 
   return (
     <img
@@ -77,6 +101,7 @@ export const TransparentProductImage: React.FC<TransparentProductImageProps> = (
       src={resolvedSrc}
       alt={alt}
       data-transparent-status={status}
+      data-image-processing={isProcessing ? 'true' : 'false'}
       className={`product-image-media ${className}`}
     />
   );

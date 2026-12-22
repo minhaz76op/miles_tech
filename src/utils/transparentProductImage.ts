@@ -32,7 +32,7 @@ const SUBJECT_INSET_MARGIN_RATIO = 0.07; // 7% clean breathing margin on all 4 s
 const MAX_CONCURRENT_PROXY_LOADS = 4;
 
 const KNOWN_NO_CORS_HOST_RE =
-  /^https:\/\/(?:www\.)?(?:startech\.com\.bd|assets\.gadgetandgear\.com|img\.drz\.lazcdn\.com|techlandbd\.com|ryans\.com|applegadgetsbd\.com|sumashtech\.com|dazzle\.com\.bd|motionview\.com\.bd|pickaboo\.com|kieslect\.com|mibrofit\.com|ugreen\.com|i0\d\.appmifile\.com|consumer\.huawei\.com|i\d*\.wp\.com|vibegaming\.com\.bd|kryinternational\.com|salextra\.com\.bd|gearupbd\.com)\//i;
+  /^https:\/\/(?:www\.)?(?:startech\.com\.bd|assets\.gadgetandgear\.com|img\.drz\.lazcdn\.com|techlandbd\.com|ryans\.com|applegadgetsbd\.com|sumashtech\.com|dazzle\.com\.bd|motionview\.com\.bd|pickaboo\.com|kieslect\.com|mibrofit\.com|ugreen\.com|i0\d\.appmifile\.com|consumer\.huawei\.com|i\d*\.wp\.com|vibegaming\.com\.bd|kryinternational\.com|salextra\.com\.bd|gearupbd\.com|m\.media-amazon\.com|images-na\.ssl-images-amazon\.com|img\.alicdn\.com|ae01\.alicdn\.com|down-bd\.img\.susercontent\.com|daraz\.com\.bd)\//i;
 
 const processedCache = new Map<string, TransparentImageResult>();
 const inFlightCache = new Map<string, Promise<TransparentImageResult>>();
@@ -122,7 +122,7 @@ export function removeLightStudioBackgroundFromPixels(
 
     if (a < 24) {
       transparentBorderCount++;
-    } else if (isLightNeutralPixel(r, g, b, 188, 28)) {
+    } else if (isLightNeutralPixel(r, g, b, 180, 32)) {
       lightBorderR.push(r);
       lightBorderG.push(g);
       lightBorderB.push(b);
@@ -139,7 +139,7 @@ export function removeLightStudioBackgroundFromPixels(
 
   const lightNeutralCount = lightBorderLum.length;
   // Not a light/off-white studio background (e.g. dark studio or lifestyle photo) — protect untouched
-  if (lightNeutralCount === 0 || lightNeutralCount / borderTotal < 0.45) {
+  if (lightNeutralCount === 0 || lightNeutralCount / borderTotal < 0.32) {
     return { changed: false, alreadyTransparent: false, removedRatio: 0 };
   }
 
@@ -178,22 +178,22 @@ export function removeLightStudioBackgroundFromPixels(
     lightBorderLum[Math.floor((lightBorderLum.length - 1) * 0.1)] ?? bgLum;
 
   // Regime A: Flat solid white studio backdrop (e.g. StarTech / Shopify `#FFFFFF`)
-  // Uses strict neutral tolerances so pastel lavender/pink/cream/silver/white gadgets NEVER erode!
+  // Uses strict neutral chroma so pastel/colored hardware never erodes, while gently dissolving soft grey studio shadows.
   // Regime B: Soft-grey / off-white studio gradient backdrop (e.g. `#FFFFFF` -> `#D2D5DA`)
   const isFlatWhiteBackdrop =
     bgLum >= 246 && p90Dist <= 6 && p90Chroma <= 6;
 
   const maxDist = isFlatWhiteBackdrop
-    ? 14
+    ? 16
     : Math.min(34, Math.max(16, Math.round(p90Dist + 10)));
   const minLum = isFlatWhiteBackdrop
-    ? 239
-    : Math.max(186, Math.round(p10Lum - 10));
+    ? 224
+    : Math.max(182, Math.round(p10Lum - 12));
   const maxChroma = isFlatWhiteBackdrop
     ? 10
     : Math.min(18, Math.max(11, Math.round(p90Chroma + 5)));
-  const maxGradientStep = isFlatWhiteBackdrop ? 4 : 9;
-  const maxGradientGlobalDist = isFlatWhiteBackdrop ? 16 : maxDist + 22;
+  const maxGradientStep = isFlatWhiteBackdrop ? 6 : 9;
+  const maxGradientGlobalDist = isFlatWhiteBackdrop ? 32 : maxDist + 24;
 
   const isSeedBgPixel = (pixelIndex: number): boolean => {
     const o = pixelIndex * 4;
@@ -304,12 +304,12 @@ export function removeLightStudioBackgroundFromPixels(
   // 2.5. Surgical interior studio-hole removal (inside closed watch straps, lanyard cables, glasses frames)
   // Only removes pure studio-backdrop pockets that are large enough not to be highlights/LEDs/clock digits
   // and are sharply bordered by foreground pixels (>= 65% contrast perimeter).
-  if (removedCount / totalPixels >= 0.03 && bgLum >= 240) {
+  if (removedCount / totalPixels >= 0.03 && bgLum >= 236) {
     const holeVisited = new Uint8Array(totalPixels);
     const holeQueue = new Int32Array(totalPixels);
-    const minHolePixels = Math.max(36, Math.floor(totalPixels * 0.0022));
+    const minHolePixels = Math.max(24, Math.floor(totalPixels * 0.0012));
     const maxHolePixels = Math.floor(totalPixels * 0.30);
-    const holeMinLum = Math.max(242, Math.round(bgLum - 10));
+    const holeMinLum = Math.max(230, Math.round(bgLum - 20));
 
     const isPureStudioHolePixel = (idx: number): boolean => {
       if (bgMask[idx] === 1) return false;
@@ -321,7 +321,7 @@ export function removeLightStudioBackgroundFromPixels(
       const b = data[o + 2];
       const max = Math.max(r, g, b);
       const min = Math.min(r, g, b);
-      if (max - min > 8) return false;
+      if (max - min > 10) return false;
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       if (lum < holeMinLum) return false;
       const dist = Math.max(
@@ -329,7 +329,7 @@ export function removeLightStudioBackgroundFromPixels(
         Math.abs(g - bgG),
         Math.abs(b - bgB)
       );
-      return dist <= 10;
+      return dist <= 18;
     };
 
     for (let y = 1; y < height - 1; y++) {

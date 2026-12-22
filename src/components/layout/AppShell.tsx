@@ -69,6 +69,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setSearchModalOpen(true);
   };
 
+  const isHomeLandingRoute = location.pathname === '/';
   const isTopLevel = TOP_LEVEL_PATHS.has(location.pathname);
   const isAdminRoute =
     location.pathname === '/admin' || location.pathname.startsWith('/admin/');
@@ -225,7 +226,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   return (
     <div className="relative min-h-[100dvh] w-full bg-white text-[#09090B] transition-colors duration-200 dark:bg-[#000000] dark:text-white">
       {/* ================= FLAGSHIP MOBILE BRAND & UTILITY HEADER (< 768px) ================= */}
-      {!isAuthRoute && (isTopLevel || isAdminRoute) && (
+      {!isAuthRoute && !isHomeLandingRoute && (isTopLevel || isAdminRoute) && (
         <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/94 px-4 pb-3 backdrop-blur-2xl safe-top md:hidden dark:border-white/10 dark:bg-[#000000]/94">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
             {/* Proud Brand Lockup: MT Monogram + Miles TECH Wordmark */}
@@ -309,7 +310,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       )}
 
       {/* ================= SINGLE-ROW FLAGSHIP HARDWARE TOP BAR (Desktop >= 768px) ================= */}
-      {!isAuthRoute && (
+      {!isAuthRoute && !isHomeLandingRoute && (
         <header className="sticky top-0 z-40 hidden border-b border-[#E2E8F0] bg-white/90 backdrop-blur-2xl md:block dark:border-white/10 dark:bg-[#000000]/90">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
             {/* Brand Lockup */}

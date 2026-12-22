@@ -28,7 +28,7 @@ import {
   MT_STAGGER_CONTAINER,
   MT_STAGGER_ITEM,
 } from '../components/motion/MotionPrimitives';
-import { BentoHeroSection } from '../components/home/BentoHeroSection';
+import { MilesTechLanding } from '../components/home/MilesTechLanding';
 import { FlashSaleSection } from '../components/home/FlashSaleSection';
 import { OPEN_INSTANT_SEARCH_EVENT } from '../components/layout/AppShell';
 import { ProductCard } from '../components/product/ProductCard';
@@ -43,7 +43,6 @@ export const HomePage: React.FC = () => {
   const {
     language,
     isBangla,
-    banners,
     categories,
     products,
     isProductsLoading,
@@ -171,8 +170,11 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] pb-32 md:pb-20">
-      <div className="mx-auto max-w-7xl space-y-10 px-4 pt-4 sm:space-y-12 sm:px-6 md:pt-2 lg:px-8">
-        {/* Airy Mobile Quick Search & Filter Pill (keeps Brand Header spacious and uncluttered) */}
+      {/* ================= FLAGSHIP 3-SECTION LANDING EXPERIENCE (ROOT ROUTE) ================= */}
+      <MilesTechLanding onExploreCatalog={scrollToDiscover} />
+
+      <div className="mx-auto max-w-7xl space-y-10 px-4 pt-10 sm:space-y-12 sm:px-6 lg:px-8">
+        {/* Airy Mobile Quick Search & Filter Pill */}
         <div className="flex items-center gap-2 md:hidden">
           <motion.button
             type="button"
@@ -208,22 +210,6 @@ export const HomePage: React.FC = () => {
             )}
           </motion.button>
         </div>
-
-        {/* ================= SECTION 1: FLAGSHIP HERO STAGE ================= */}
-        <BentoHeroSection
-          products={products}
-          banners={banners}
-          categories={categories}
-          flashSale={flashSale}
-          isLoading={isProductsLoading}
-          isBangla={isBangla}
-          onShopProduct={(id) => navigate(`/product/${id}`)}
-          onExploreTech={scrollToDiscover}
-          onSelectCategory={(catId) => {
-            handleSelectCategory(catId);
-            scrollToDiscover();
-          }}
-        />
 
         {/* Live Flash Sale Rail (Strictly rendered only when live Firestore flash sale items exist) */}
         {selectedCategoryId === null &&

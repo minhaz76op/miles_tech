@@ -263,7 +263,7 @@ td {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* Flagship Product Image Frame (#FFFFFF/#F8FAFC in Light; #111216–#181A20 + border-white/[0.06] in Dark) */
+/* Flagship Product Image Frame (#FFFFFF/#F8FAFC in Light; #14151A dark surface-alt in Dark — zero white boxes) */
 .product-image-well {
   position: relative;
   background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
@@ -271,8 +271,8 @@ td {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .dark .product-image-well {
-  background: radial-gradient(circle at 50% 38%, #181A20 0%, #14151B 52%, #111216 100%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at 50% 40%, #1b1c24 0%, #14151a 56%, #0e0f13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .dark .product-image-well::after {
@@ -284,33 +284,46 @@ td {
   border-radius: inherit;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(17, 18, 22, 0) 60%,
-    rgba(11, 12, 16, 0.24) 90%,
-    rgba(8, 8, 10, 0.42) 100%
+    rgba(20, 21, 26, 0) 56%,
+    rgba(14, 15, 19, 0.34) 86%,
+    rgba(8, 8, 10, 0.62) 100%
   );
 }
 
-/* Floating Studio Product Media (Transparent Alpha Drop Shadow + Graceful Fallback Framing) */
+/* Floating Studio Product Media (Transparent Alpha Drop Shadow + Dark-Matched Fallback Framing) */
 .product-image-media {
   position: relative;
   z-index: 0;
   background: transparent;
+  transition: opacity 0.24s ease, transform 0.5s ease-out, filter 0.3s ease;
+}
+.dark .product-image-media[data-image-processing="true"] {
+  opacity: 0;
 }
 .product-image-media[data-transparent-status="transparent"] {
   filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.12));
 }
 .dark .product-image-media[data-transparent-status="transparent"] {
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.68));
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.72));
 }
 .dark .product-image-media[data-transparent-status="fallback"] {
   border-radius: 0.75rem;
-  filter: brightness(0.90) contrast(1.05) saturate(1.04);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 8px 18px rgba(0, 0, 0, 0.42);
+  filter: brightness(0.84) contrast(1.07) saturate(1.05);
+  -webkit-mask-image: radial-gradient(
+    ellipse 86% 86% at 50% 50%,
+    #000 68%,
+    rgba(0, 0, 0, 0.85) 84%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 86% 86% at 50% 50%,
+    #000 68%,
+    rgba(0, 0, 0, 0.85) 84%,
+    transparent 100%
+  );
 }
 .dark .group:hover .product-image-media[data-transparent-status="fallback"] {
-  filter: brightness(0.94) contrast(1.05) saturate(1.05);
+  filter: brightness(0.88) contrast(1.07) saturate(1.06);
 }
 
 /* Floating Frosted Glass Navbar */

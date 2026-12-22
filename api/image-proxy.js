@@ -56,6 +56,10 @@ const ALLOWED_IMAGE_HOST_PATTERNS = [
   /^(?:[a-z0-9-]+\.)?xiaomi\.com$/i,
   /^(?:[a-z0-9-]+\.)?mi\.com$/i,
   /^(?:[a-z0-9-]+\.)?fbcdn\.net$/i,
+  /^(?:[a-z0-9-]+\.)?susercontent\.com$/i,
+  /^(?:[a-z0-9-]+\.)?ssl-images-amazon\.com$/i,
+  /^(?:[a-z0-9-]+\.)?imgbb\.com$/i,
+  /^(?:[a-z0-9-]+\.)?wsrv\.nl$/i,
 ];
 
 function isPrivateOrBlockedHostname(hostname) {
@@ -105,6 +109,9 @@ async function fetchOnce(parsed) {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         Accept: 'image/webp,image/avif,image/png,image/jpeg,image/*,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Sec-Fetch-Dest': 'image',
+        'Sec-Fetch-Mode': 'no-cors',
         Referer: `${parsed.origin}/`,
       },
     });

@@ -160,8 +160,11 @@ export const ProductDetailsPage: React.FC = () => {
 
   const rawActiveImage =
     galleryImages[safeActiveImageIdx] ?? galleryImages[0] ?? '/assets/placeholder.png';
-  const { resolvedSrc: transparentActiveImage, status: activeImageStatus } =
-    useTransparentProductImage(rawActiveImage);
+  const {
+    resolvedSrc: transparentActiveImage,
+    status: activeImageStatus,
+    isProcessing: activeImageProcessing,
+  } = useTransparentProductImage(rawActiveImage);
 
   // Reset view state ONLY when navigating to a different productId (never overwrite user color selection on re-renders)
   useEffect(() => {
@@ -491,6 +494,7 @@ export const ProductDetailsPage: React.FC = () => {
                   alt={selectedColor ? `${displayTitle} - ${selectedColor}` : displayTitle}
                   fetchPriority="high"
                   data-transparent-status={activeImageStatus}
+                  data-image-processing={activeImageProcessing ? 'true' : 'false'}
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
